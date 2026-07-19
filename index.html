@@ -45,7 +45,7 @@
       const player = document.createElement('iframe');
       player.allow = 'autoplay; encrypted-media';
       player.title = 'YouTube player';
-      player.src = 'https://www.youtube.com/embed/' + data.videoId + '?autoplay=1';
+      player.src = 'https://www.youtube.com/embed/' + data.videoId + '?autoplay=1&vq=small';
       main.append(player);
     } catch (error) {
       alert(error.message);
