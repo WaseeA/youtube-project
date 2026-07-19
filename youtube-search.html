@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube Audio Search</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px system-ui, sans-serif; color: #111; background: #fff; }
+  main { max-width: 620px; margin: 18vh auto 0; padding: 0 16px; }
+  h1 { margin: 0 0 18px; font-size: 24px; }
+  form { display: flex; gap: 8px; }
+  input { min-width: 0; flex: 1; padding: 10px; border: 1px solid #999; border-radius: 4px; font: inherit; }
+  button { padding: 10px 14px; border: 0; border-radius: 4px; background: #c00; color: #fff; font: inherit; cursor: pointer; }
+  button:hover, button:focus { background: #a00; }
+  iframe { width: 100%; aspect-ratio: 16 / 9; margin-top: 18px; border: 0; }
+</style>
+<main>
+  <h1>YouTube Audio Search</h1>
+  <form id="search">
+    <input id="query" type="search" placeholder="Search YouTube" aria-label="Search YouTube" autofocus required>
+    <button>Play first result</button>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('#search');
+  const query = document.querySelector('#query');
+  const button = document.querySelector('button');
+  const main = document.querySelector('main');
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    button.textContent = 'Finding...';
+
+    try {
+      const response = await fetch('/api/search?q=' + encodeURIComponent(query.value));
+      const data = await response.json();
+
+      if (!response.ok || !data.videoId) {
+        throw Error(data.error || 'No playable result found.');
+      }
+
+      document.querySelector('iframe')?.remove();
+
+      const player = document.createElement('iframe');
+      player.allow = 'autoplay; encrypted-media';
+      player.title = 'YouTube player';
+      player.src = 'https://www.youtube.com/embed/' + data.videoId + '?autoplay=1';
+      main.append(player);
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Play first result';
+    }
+  };
+</script>
